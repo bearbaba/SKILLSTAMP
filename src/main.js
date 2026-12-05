@@ -12,7 +12,7 @@ const ADDRESS=/^0x[a-fA-F0-9]{40}$/;
 const CHAIN=61999, txPrefix='https://explorer-studio.genlayer.com/tx/';
 const pendingKey=project.id+'-pending-write-v1';
 const txStorage=()=>{try{return localStorage}catch{return {getItem:()=>null,setItem:()=>{}}}};
-let config=null,account='',busy=false,checking=false;
+let config=null,account='',busy=false,checking=false,passportUI=null,readSerial=0;
 const same=(x,y)=>String(x).toLowerCase()===String(y).toLowerCase();
 const short=x=>ADDRESS.test(x||'')?x.slice(0,6)+'…'+x.slice(-4):'Connect wallet';
 function field([key,title,kind],method){
@@ -40,13 +40,13 @@ function render(){
  const queryOptions=project.reads.map((r,i)=>'<option value="'+i+'">'+esc(r[0])+'</option>').join('');
  $('app').innerHTML=
  '<div class="academy-app"><header class="academy-header"><a class="academy-brand" href="#overview"><span class="brand-monogram">S<span>✳</span></span><span>SKILLSTAMP<small>PROOF OF PRACTICE</small></span></a>'+
- '<nav class="nav" aria-label="Primary navigation"><button class="active" type="button" data-page="overview">Discover</button><button type="button" data-page="workflow">Assessment studio</button><button type="button" data-page="explorer">Verify a credential</button><button type="button" data-page="transactions">Transactions</button><button type="button" data-page="passport">Skill Passport</button></nav>'+
+ '<nav class="nav" aria-label="Primary navigation"><button class="active" type="button" data-page="overview">Discover</button><button type="button" data-page="workflow">Assessment studio</button><button type="button" data-page="explorer" data-primary-verify>Verify &amp; recognize</button><button type="button" data-page="transactions">Transactions</button></nav>'+
  '<div class="header-actions"><span id="breadcrumb" class="sr-only" aria-live="polite">Discover</span><span class="network" id="network">Connecting to Studionet…</span><button class="wallet" id="wallet">Connect wallet ↗</button></div></header>'+
  '<main class="main-shell"><div class="content"><section class="page" id="overview">'+
  '<div class="hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> SKILLS DESERVE BETTER PROOF <span class="eyebrow-line"></span> GENLAYER / 61999</div>'+
- '<h1>Make your<br><em>work</em> your<br>credential<span class="fullstop">.</span></h1>'+
- '<p class="lede">A challenge. Your evidence. An independent AI decision. A credential tied to the exact work — not just a badge on a profile.</p>'+
- '<div class="buttons"><button class="primary" data-page="workflow">Enter the assessment studio <span aria-hidden="true">↗</span></button><button class="outline" data-page="passport">Explore Skill Passport ↗</button></div>'+
+ '<h1>Turn your<br><em>skills</em> into<br>qualifications<span class="fullstop">.</span></h1>'+
+ '<p class="lede">From evidence assessed by independent AI validators to wallet-bound credentials, then to qualifications recognized under a sealed competency framework.</p>'+
+ '<div class="buttons"><button class="primary" data-page="workflow">Enter the assessment studio <span aria-hidden="true">↗</span></button><button class="outline" data-page="passport">Verify a qualification ↗</button></div>'+
  '<div class="hero-micro"><span class="micro-dot"></span><span id="deployState">CHECKING</span><span> · </span><span>GenLayer Studionet / Test network</span></div></div>'+
  '<div class="certificate-stage"><div class="halo halo-a"></div><div class="halo halo-b"></div><div class="specimen-card" id="specimenCard">'+
  '<div class="specimen-head"><span class="tiny-star">✳</span><span>SKILLSTAMP / STUDIO</span><span id="specimenNo">NO. —</span></div>'+
@@ -55,22 +55,22 @@ function render(){
  '<div class="specimen-bottom"><span><span id="specimenStatus">UNISSUED EXAMPLE</span><br><b id="specimenHolder">Not a live credential</b></span><span class="barcode">▌▌▏▌▏▌▌▏▌▏</span></div></div>'+
  '<span class="decor-note">TRUST IS EARNED, NOT CLAIMED ↗</span></div></div>'+
  '<div class="metric-bar"><div><small>01 / NETWORK</small><b>Studionet <span>61999</span></b></div><div><small>02 / ON-CHAIN CORE</small><b>03 contracts</b></div><div><small>03 / EVIDENCE</small><b>SHA-256 linked</b></div><div><small>04 / REVIEW</small><b>Independent AI</b></div></div>'+
- '<section class="section-wrap"><div class="section-intro"><div class="eyebrow">LEARNING, VERIFIED</div><h2>From a skill to<br><em>something provable.</em></h2><p>No mysterious reputation score. Every pass is scoped to a specific challenge, evidence and rubric version.</p></div>'+
- '<div class="path-grid">'+cards+'</div></section>'+
+ '<section class="section-wrap"><div class="section-intro"><div class="eyebrow">LEARNING, VERIFIED</div><h2>One journey.<br><em>From evidence to qualification.</em></h2><p>Every assessment, credential and qualification has a distinct purpose. Follow the same evidence trail across all three contracts.</p></div>'+
+ '<div class="path-grid">'+cards+'</div><div class="journey-final"><div><span class="eyebrow">05 / RECOGNITION</span><h3>Bring earned credentials together</h3><p>Read a program’s qualification and trace the recognized competencies back to their original credentials. No repeat AI assessment.</p></div><button class="primary" data-page="passport">Verify qualification ↗</button></div></section>'+
  '<div class="boundary-strip"><span>IMPORTANT / SCOPE</span><p>'+esc(project.scope)+'</p></div>'+
  '</section>'+
- '<section class="page studio-page" id="workflow" hidden><div class="studio-heading"><div><span class="eyebrow">SKILLSTAMP / ASSESSMENT STUDIO</span><h1>One action.<br><em>One clear result.</em></h1><p>Select a function, use the appropriate wallet, and sign only what you intend to do.</p></div><div class="studio-heading-tag">GENLAYER · STUDIONET 61999</div></div>'+
+ '<section class="page studio-page" id="workflow" hidden><div class="studio-heading"><div><span class="eyebrow">SKILLSTAMP / ASSESSMENT STUDIO</span><h1>One action.<br><em>One clear result.</em></h1><p>Earn evidence-backed credentials, then reuse them for program recognition. Select one signed operation at a time.</p></div><div class="studio-heading-tag">GENLAYER · STUDIONET 61999</div></div>'+
  '<div class="studio-gate" id="workspaceDisconnected"><span class="studio-gate-symbol">✳</span><div><strong>Connect your wallet to start</strong><p>The studio will display one operation at a time. Public credential verification remains available without a wallet.</p></div><button class="primary" id="connectWorkspace" type="button">Connect wallet ↗</button></div>'+
  '<div class="studio-connected" id="workspaceConnected" hidden><div class="studio-account"><span class="studio-account-dot"></span><div><small>CONNECTED WALLET</small><strong id="studioWallet">—</strong></div><span id="studioRole" class="studio-role">Wallet connected</span></div>'+
- '<div id="workflowNotice" class="notice warning">Checking contract connection…</div><div id="workspaceFeedback" class="workspace-feedback" role="status" aria-live="polite" hidden></div>'+
+ '<div id="workflowNotice" class="notice warning">Checking contract connection…</div><div id="workspaceFeedback" class="workspace-feedback" role="status" aria-live="polite" hidden></div><div class="journey-final" id="nextCredential" hidden><div><span class="eyebrow">NEXT / VERIFIED CREDENTIAL</span><h3 id="nextCredentialTitle"></h3><p>Inspect the issued record or check its holder’s qualification under a program.</p></div><button type="button" id="nextCredentialOpen">Inspect credential ↗</button></div>'+
  '<div class="studio-control"><nav class="studio-tabs" id="actionTabs" role="tablist" aria-label="Assessment functions">'+actionTabs+'</nav><div class="studio-detail"><div class="studio-detail-caption"><span id="activeActionMeta">SELECT A FUNCTION</span><span>STUDIONET · SIGNED OPERATION</span></div><div id="studioPanels">'+actionPanels+'</div></div></div></div></section>'+
- '<section class="page" id="explorer" hidden><div class="verify-hero"><div class="eyebrow">CREDENTIAL LOOKUP / LATEST_FINAL</div><h1>Verify the<br><em>evidence trail.</em></h1><p>No wallet connection needed. Read records directly from the deployed contracts and inspect their current status.</p></div>'+
+ '<section class="page" id="explorer" hidden><div class="verify-hero"><div class="eyebrow">EVIDENCE &amp; RECOGNITION / LATEST_FINAL</div><h1>Follow the<br><em>proof of skill.</em></h1><p>Verify an individual credential or inspect how it contributes to a qualification. Both use finalized state, without a wallet.</p></div><div class="recognition-tabs" aria-label="Verification mode"><button type="button" data-page="explorer" data-proof-tab>01 · Credentials</button><button type="button" data-page="passport" data-proof-tab>02 · Skill Passport</button></div><div id="credentialPane">'+
  '<div class="verify-layout"><div class="verify-illustration"><div class="verify-big">✳</div><span>AUTHENTICITY IS A PROCESS</span><p>Credential records contain the holder, challenge, rubric digest, evidence digest and status. A revoked credential remains readable.</p></div>'+
  '<section class="panel lookup-panel"><div class="eyebrow">ON-CHAIN QUERY</div><h2>Check a record</h2>'+
  '<form id="readForm" class="readForm"><div class="fields"><label class="wide">Which record?<select id="readMethod">'+queryOptions+'</select></label>'+
  '<label>Record ID<input id="readId" type="number" value="1" min="1" step="1"></label>'+
  '<label>Wallet address<input id="readActor" type="text" placeholder="0x…"></label></div><button class="primary" type="submit">Read final state <span aria-hidden="true">↗</span></button></form>'+
- '<pre id="readResult" class="readResult">Select a record to load its on-chain state.</pre></section></div></section>'+
+ '<pre id="readResult" class="readResult">Select a record to load its on-chain state.</pre><div id="credentialBridge" class="credential-bridge" hidden><p id="credentialBridgeText"></p><button type="button" id="credentialToPassport">Check holder qualification ↗</button></div></section></div></div><section class="passport-workspace" id="passport" hidden></section></section>'+
  '<section class="page" id="transactions" hidden><div class="verify-hero"><div class="eyebrow">ON-CHAIN TRANSACTIONS / STUDIONET 61999</div><h1>Every signature.<br><em>A trace you can follow.</em></h1><p>Transactions initiated in this browser are saved automatically. History stays on this device; anyone can look up an existing GenLayer transaction hash below.</p></div>'+
  '<div class="history-summary"><div><span class="eyebrow">LOCAL TRANSACTION INDEX</span><strong id="transactionCount">0</strong><small>Saved hashes · this browser only</small></div><div><span class="eyebrow">VERIFICATION POLICY</span><strong>FINALIZED + SUCCESS</strong><small>State verification is displayed separately when available</small></div></div>'+
  '<section class="panel transaction-panel"><div class="tx-panel-title"><div><span class="eyebrow">TRANSACTION LOG</span><h2>Recent activity</h2></div><button type="button" id="refreshTxHistory">Refresh statuses ↻</button></div>'+
@@ -79,13 +79,12 @@ function render(){
  '<section class="panel transaction-panel"><span class="eyebrow">VERIFY AN EXISTING HASH</span><h2>Look up a transaction</h2><p>Paste a GenLayer Studionet transaction hash to fetch its finalized/execution status. No wallet connection required.</p>'+
  '<form id="trackTxForm" class="tx-import"><label for="trackTxHash">Transaction hash</label><div class="tx-import-row"><input id="trackTxHash" name="hash" type="text" autocomplete="off" spellcheck="false" placeholder="0x… 64 hexadecimal digits" required><button class="primary" type="submit">Track hash ↗</button></div></form>'+
  '<div id="trackTxMessage" class="history-message" role="status"></div></section></section>'+
- '<section class="page passport-workspace" id="passport" hidden></section>'+
  '</div></main>'+
  '<aside class="activity" id="txPanel" aria-live="polite" role="status" hidden><div class="activity-head"><span class="eyebrow">LIVE TRANSACTION</span><button type="button" id="closeTx" class="tx-close" aria-label="Close transaction status">×</button></div>'+
  '<div class="txStateRow"><span class="txSpinner" id="txSpinner" aria-label="Processing" hidden></span><h2 class="txState" id="txTitle">Waiting for wallet</h2></div><p class="txInfo" id="txInfo">Your signed transaction will be tracked here.</p>'+
  '<div class="txHash" id="txHash" hidden></div><div class="activity-bottom"><a id="txLink" target="_blank" rel="noopener" hidden>View on Explorer ↗</a>'+
  '<button id="retry" type="button" hidden>Recheck transaction</button><button id="openTransactions" type="button" class="activity-history">Transaction history ↗</button></div><div class="walletIdentity" id="walletIdentity" hidden></div></aside></div>';
- mountPassport($('passport'));
+ passportUI=mountPassport($('passport'),{openCredential,useWallet:()=>account});
  bind();
 }
 const ACTION_NAMES={create_challenge:'Create challenge',submit_evidence:'Submit evidence',assess_attempt:'AI assessment',issue_credential:'Issue credential',revoke_credential:'Revoke credential',close_challenge:'Close challenge'};
@@ -183,10 +182,12 @@ async function loadIssuer(){
 }
 function showPage(page){
  const id=['overview','workflow','explorer','transactions','passport'].includes(page)?page:'overview';
- for(const p of ['overview','workflow','explorer','transactions','passport'])$(p).hidden=p!==id;
- for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===id);
+ const verification=id==='explorer'||id==='passport';
+ for(const p of ['overview','workflow','explorer','transactions'])$(p).hidden=p!==(verification?'explorer':id);
+ $('credentialPane').hidden=id!=='explorer';$('passport').hidden=id!=='passport';
+ for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.hasAttribute('data-primary-verify')?verification:b.dataset.page===id);
  const breadcrumb=$('breadcrumb');
- if(breadcrumb)breadcrumb.textContent=id==='passport'?'Skill Passport':id[0].toUpperCase()+id.slice(1);
+ if(breadcrumb)breadcrumb.textContent=verification?'Verify & recognize':id[0].toUpperCase()+id.slice(1);
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
  if(id==='transactions')renderHistory();
 }
@@ -222,6 +223,7 @@ function bind(){
   }catch(e){workspaceMessage('Cannot calculate digest: '+e.message,true)}
  };
  $('readForm').onsubmit=e=>{e.preventDefault();runRead()};
+ for(const x of [$('readMethod'),$('readId'),$('readActor')])x.addEventListener('input',()=>{readSerial++;$('credentialBridge').hidden=true;$('readResult').textContent='Inputs changed. Read finalized state again.'});
  $('readMethod').onchange=updateReadFields;
  $('retry').onclick=()=>{const p=loadPending();if(p)follow(p)};
  $('openTransactions').onclick=()=>showPage('transactions');
@@ -315,7 +317,13 @@ async function api(scope,method,args=[]){
  if(!resp.ok||!json.ok)throw Error(json.error||'Read failed');
  return parseValue(json.value);
 }
+function openCredential(id){
+ const index=project.reads.findIndex(r=>r[2]==='get_credential');
+ if(index<0||!Number.isSafeInteger(Number(id))||Number(id)<1)return;
+ $('readMethod').value=String(index);$('readId').value=String(id);updateReadFields();showPage('explorer');void runRead();
+}
 async function runRead(){
+ const seq=++readSerial;$('credentialBridge').hidden=true;
  try{
   if(!config?.configured)throw Error('Two deployed contracts must be configured for on-chain reads');
   const r=project.reads[Number($('readMethod').value)];
@@ -323,9 +331,14 @@ async function runRead(){
   for(const v of args)if(typeof v==='string'&&!ADDRESS.test(v))throw Error('Invalid address');
   $('readResult').textContent='Reading GenLayer LATEST_FINAL…';
   const value=await api(r[1],r[2],args);
+  if(seq!==readSerial)return;
+  if(r[2]==='get_credential'&&value?.id===args[0]&&ADDRESS.test(value.holder||'')){
+   $('credentialBridgeText').textContent='Credential #'+value.id+' · '+String(value.status)+' · Check the holder’s qualification under a recognition program.';
+   $('credentialToPassport').onclick=()=>{passportUI.setHolder(value.holder);showPage('passport')};$('credentialBridge').hidden=false;
+  }
   $('readResult').textContent=JSON.stringify({network:61999,scope:r[1],method:r[2],args,
    finality:'LATEST_FINAL',value},null,2);
- }catch(e){$('readResult').textContent='Read failed: '+e.message}
+ }catch(e){if(seq===readSerial)$('readResult').textContent='Read failed: '+e.message}
 }
 function setAccount(a){
  account=ADDRESS.test(a||'')?a:'';
@@ -488,6 +501,9 @@ async function follow(rec){
       const proof=await readProof(rec);
       if(proof.ok){
        rememberWrite(rec,'verified');clearPending();$('retry').hidden=true;
+       if(rec.method==='issue_credential'&&Number.isSafeInteger(proof.value?.id)){
+        $('nextCredentialTitle').textContent='Credential #'+proof.value.id+' issued';$('nextCredentialOpen').onclick=()=>openCredential(proof.value.id);$('nextCredential').hidden=false;
+       }
        const result=rec.method==='assess_attempt'?('Verdict: '+String(proof.value?.verdict||'ASSESSED')):
         (Number.isSafeInteger(proof.value?.id)?('#'+proof.value.id+' recorded'):'On-chain state updated');
        notice(actionName(rec.method)+' successful',result+' · Verified at LATEST_FINAL.',0,rec.hash,false,'success');
