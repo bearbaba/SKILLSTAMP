@@ -21,6 +21,7 @@ export default async function handler(req,res){
   else if(results.length&&results.every(x=>x==='SUCCESS'))execution='SUCCESS';
   else if(results.some(x=>['ERROR','FAILURE','FINISHED_WITH_ERROR'].includes(x)))execution='ERROR';
   return res.status(200).json({ok:true,hash,
-    status:String(t.statusName??t.status_name??t.status??'UNKNOWN').toUpperCase(),execution});
+    status:String(t.statusName??t.status_name??t.status??'UNKNOWN').toUpperCase(),execution,
+    consensus:String(t.result_name??t.resultName??'UNKNOWN').toUpperCase()});
  }catch(e){return res.status(502).json({ok:false,error:'Transaction query failed: '+String(e?.message||e).slice(0,190)})}
 }
