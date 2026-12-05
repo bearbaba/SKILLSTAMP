@@ -153,3 +153,17 @@ button{border:1px solid #d9d4de;background:#fff;border-radius:10px;padding:12px 
 .specimen-card.is-live .specimen-kicker{color:#6253ab}
 .specimen-card.is-live .specimen-bottom{border-top-color:#bbb0dc;color:#5d4f96}
 .specimen-card.is-revoked{filter:saturate(.55);background:linear-gradient(150deg,#f7f3f3,#e7e1e6)}
+
+/* Shared evidence-to-qualification experience */
+.journey-final{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px;margin-top:14px;border:1px solid #ddd6f2;background:#f0ecfb;border-radius:15px}
+.journey-final[hidden],#credentialPane[hidden],#passport[hidden],.credential-bridge[hidden]{display:none!important}
+.journey-final h3{margin:9px 0 7px;font:600 25px/1.2 'Fraunces',Georgia,serif;color:var(--ink)}
+.journey-final p{font-size:13px;line-height:1.7;color:var(--muted);margin:0;max-width:650px}
+.journey-final button{flex-shrink:0}
+.recognition-tabs{display:flex;gap:8px;padding:8px;background:#f0edf6;border:1px solid var(--border);border-radius:13px;margin:0 0 24px}
+.recognition-tabs button{flex:1;text-align:left;background:transparent;border-color:transparent;color:var(--muted)}
+.recognition-tabs button.active{color:var(--blue);background:#fff;border-color:#ddd6f2;box-shadow:0 2px 8px #28253e0a}
+.credential-bridge{margin-top:15px;padding:16px;border-radius:12px;border:1px solid #ded7f1;background:#f4f1fc}
+.credential-bridge p{font-size:13px;line-height:1.7;margin:0 0 12px}
+#nextCredential{margin:0 0 14px}
+@media(max-width:720px){.journey-final{align-items:flex-start;flex-direction:column;gap:14px}.journey-final button{width:100%}.recognition-tabs button{font-size:11px;padding:12px 8px}}
