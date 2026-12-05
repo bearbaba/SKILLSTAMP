@@ -12,8 +12,12 @@ test('all five views share navigation and one mounted verifier',()=>{
   assert.ok(main.includes('data-page="'+page+'"'));
   assert.ok(main.includes('id="'+page+'"'));
  }
- assert.ok(main.includes("mountPassport($('passport'))"));
- assert.ok(passport.includes('export function mountPassport(root)'));
+ assert.ok(main.includes("mountPassport($('passport'),"));
+ assert.ok(main.includes('id="credentialPane"'));
+ assert.ok(main.includes('passportUI.setHolder(value.holder)'));
+ assert.ok(main.includes("openCredential(proof.value.id)"));
+ assert.ok(passport.includes('openCredential(s.credential_id)'));
+ assert.ok(passport.includes('export function mountPassport(root,'));
  assert.ok(!passport.includes("$('app').innerHTML"));
  const ids=s=>[...s.matchAll(/id="([a-zA-Z][\w-]*)"/g)].map(m=>m[1]);
  assert.deepEqual(ids(passport).filter(id=>ids(main).includes(id)),[]);
