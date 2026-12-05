@@ -42,3 +42,14 @@ Framework:
 Challenge #2 is an alternative source for the EVENTS slot only, not a separate skill.
 
 After the program is persisted, preview with the returned program ID, the holder address and credential_ids_json `[1,3]`. Expected: 5/5, eligible=true. For negative read-only checks, use `[1,2]` (wrong source) and `[1,1]` (duplicate credential). Only sign `claim_qualification(program_id,"[1,3]")` as holder if the preview passes. Verify `get_qualification(program_id,holder)`: VALID, award.credential_ids=[1,3], credits=5. The expected results above are not live V2.1 proof until observed.
+
+
+## Live verification — 2026-12-05
+
+- Network: Studionet 61999. [SkillPassportV21 deployment](https://studio.genlayer.com/?import-contract=0x235E8a7EEF84D204E58c3617c49530EF9fa9d88C).
+- [Program creation](https://explorer-studio.genlayer.com/tx/0x60372b5e6a10df5e7f806718dcba8e88fa54c547986f7e4c0d16367206cff0fa): FINALIZED, SUCCESS, MAJORITY_AGREE; program #1.
+- [Atomic claim](https://explorer-studio.genlayer.com/tx/0xa9868f8ed1d52a2ca08428dfaf2979568b2140e581b7177bbfb818f35822bc25): FINALIZED, SUCCESS, MAJORITY_AGREE; 3 agreeing validators, 2 idle.
+- Finalized readback: qualification VALID, credits 5/5, eligible=true, credentials [1,3], EVENTS=3, API=2; program hash `1b14b56dece688445fa00b7a8bb0a7161c8b7357f69dc7028e39d114a2177248`; award hash `f0dbab79d734e9e3bed532abf7751e130d02e703bb655efc5e89a05df514edf5`.
+- [Independent CI verification](https://github.com/bearbaba/SKILLSTAMP/actions/runs/47497112972): passed; exact deployed source, finalized program and award, recomputed hashes, source bindings, negative preview requests and unchanged persisted state. The negative read checks establish rejection, not independently decoded revert reasons.
+- The signed transaction details above were supplied by the operator; the independent CI checks persisted state, not transaction fee accounting.
+- Revocation and other adversarial cases are covered by offline tests; no live revocation or multi-issuer demonstration is claimed. The qualification uses synthetic evidence from a single issuer across two distinct source challenges. This milestone is the contract and verification layer, not a new production UI or accredited qualification.
