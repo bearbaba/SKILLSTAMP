@@ -53,3 +53,6 @@ After the program is persisted, preview with the returned program ID, the holder
 - [Independent CI verification](https://github.com/bearbaba/SKILLSTAMP/actions/runs/47497112972): passed; exact deployed source, finalized program and award, recomputed hashes, source bindings, negative preview requests and unchanged persisted state. The negative read checks establish rejection, not independently decoded revert reasons.
 - The signed transaction details above were supplied by the operator; the independent CI checks persisted state, not transaction fee accounting.
 - Revocation and other adversarial cases are covered by offline tests; no live revocation or multi-issuer demonstration is claimed. The qualification uses synthetic evidence from a single issuer across two distinct source challenges. This milestone is the contract and verification layer, not a new production UI or accredited qualification.
+
+
+**V2 narrated development walkthrough:** [Watch the SKILLSTAMP V2 demo on YouTube](https://youtu.be/JTFo_Sgc3qw) — development rationale, architecture and live qualification verification. [Open the public verifier](https://skillstamp-omega.vercel.app/passport.html).
