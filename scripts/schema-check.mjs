@@ -64,3 +64,26 @@ try{
  console.log('V21_DEPLOYED_SOURCE_MATCH',address,hash(source));
  console.log('V21_DEPLOYED_LATEST_FINAL',JSON.stringify(stats));
 }catch(e){console.error('V21_DEPLOYED_CHECK_FAILED',String(e.message||e));process.exitCode=1}
+
+try{
+ const address='0x235E8a7EEF84D204E58c3617c49530EF9fa9d88C';
+ const p=await read(address,'get_program',[1]);
+ const stats=await read(address,'stats');
+ const q=await read(address,'get_qualification',[1,holder]);
+ const preview=await read(address,'preview_qualification',[1,holder,'[1,3]']);
+ const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+ const {award_hash,...award}=q.award;
+ const {program_hash,...program}=p;
+ if(stats.programs!==1||stats.awards!==1||p.id!==1||p.owner!=='0x4c7cb73ac8f8999af21cfc9ff4cf2333a9508dcb'||program_hash!=='1b14b56dece688445fa00b7a8bb0a7161c8b7357f69dc7028e39d114a2177248'||hash(canon(program))!==program_hash)throw Error('Persisted program mismatch');
+ if(q.status!=='VALID'||award_hash!=='f0dbab79d734e9e3bed532abf7751e130d02e703bb655efc5e89a05df514edf5'||hash(canon(award))!==award_hash||award.program_hash!==program_hash||award.holder!==holder||award.program_id!==1||award.credits!==5||canon(award.credential_ids)!=='[1,3]'||q.current.eligible!==true||q.current.credits!==5||q.current.required_credits!==5||canon(q.current)!==canon(preview)||canon(award.skills)!==canon(preview.skills)||preview.skills.some(x=>x.status!=='RECOGNIZED'))throw Error('Persisted qualification mismatch');
+ console.log('V21_AWARD_HASH_RECOMPUTED',award_hash);
+ console.log('V21_PERSISTED_QUALIFICATION',JSON.stringify(q));
+ for(const ids of ['[1,2]','[1,1]']){
+   let rejected=false;
+   try{await read(address,'preview_qualification',[1,holder,ids])}catch(e){rejected=true;console.log('V21_NEGATIVE_PREVIEW_REJECTED',ids,String(e.message||e).slice(0,300))}
+   if(!rejected)throw Error('Negative preview unexpectedly accepted: '+ids);
+ }
+ const after=await read(address,'stats');
+ const afterQ=await read(address,'get_qualification',[1,holder]);
+ if(canon(after)!==canon(stats)||canon(afterQ)!==canon(q))throw Error('Persisted state changed during verification');
+}catch(e){console.error('V21_AWARD_CHECK_FAILED',String(e.message||e));process.exitCode=1}
