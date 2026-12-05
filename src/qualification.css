@@ -33,3 +33,13 @@
 .passport-workspace .links{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;text-decoration:underline;color:var(--blue);margin-top:24px}
 .passport-workspace footer{font-size:12px;color:var(--muted);line-height:1.7;margin-top:28px}
 @media(max-width:700px){.passport-workspace{padding-top:24px}.passport-workspace .intro,.passport-workspace .result,.passport-workspace form{grid-template-columns:minmax(0,1fr)}.passport-workspace .aside{display:none}.passport-workspace .certificate,.passport-workspace .detail{padding:20px}.passport-workspace .metric b{font-size:40px}}
+
+.passport-workspace{padding:0}
+.passport-workspace .passport-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px}
+.passport-workspace .passport-heading h2{margin:7px 0}
+.passport-workspace .passport-heading p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
+.passport-workspace .passport-tag{font-size:10px;letter-spacing:.08em;color:var(--blue);white-space:nowrap;font-weight:800}
+.passport-workspace .passport-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.passport-workspace .passport-tools button,.passport-workspace .source-credential{background:#f4f1fc;color:var(--blue);border-color:#ddd6f2;font-size:11px}
+.passport-workspace .source-credential{justify-self:start;padding:8px 12px}
+@media(max-width:700px){.passport-workspace .passport-heading{align-items:flex-start;flex-direction:column;gap:8px}}
