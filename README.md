@@ -44,7 +44,7 @@ Program #1: deterministic event indexing (3 credits) + authenticated API integra
 
 **Review:** [V2 implementation](contracts/skill_passport_v21.py) · [31 contract tests](tests/test_skill_passport_v21.py) · [Technical evidence and reproduction](docs/SKILL_PASSPORT_V21.md) · [Merged PR #2](https://github.com/bearbaba/SKILLSTAMP/pull/2) · [Exact implementation diff against pre-V2 main](https://github.com/bearbaba/SKILLSTAMP/compare/57faf6bdb9b3485bbbae39c06537a5a89aa0061c...3a9cd79e43214a296806322ddd3cf8c21b8576ee).
 
-The comparison baseline is the repository's pre-V2 main commit, not a separately confirmed Portal-approved commit. The live example uses synthetic evidence and one issuer; revocation paths are tested offline. The unified web application combines V1 assessment and credential workflows with the read-only V2 Skill Passport, using shared navigation. It is a testnet protocol prototype, not accredited certification.
+The comparison baseline is the repository's pre-V2 main commit, not a separately confirmed Portal-approved commit. The live example uses synthetic evidence and one issuer; revocation paths are tested offline. The unified application presents one evidence-to-qualification lifecycle. After verified credential issuance, the studio offers inspection of the exact credential. A finalized credential lookup can transfer the holder into the Skill Passport query, and recognized competencies link back to their source credential records. Recognition verification is read-only; signed program creation and claims are available through the deployed contract. It is a testnet protocol prototype, not accredited certification.
 
 ## V1 system architecture
 
@@ -56,7 +56,7 @@ The comparison baseline is the repository's pre-V2 main commit, not a separately
 
 ## Technical boundaries
 
-The deployment target is GenLayer Studionet (**61999**). Two deployed Intelligent Contracts are connected to the public web app at [skillstamp-omega.vercel.app](https://skillstamp-omega.vercel.app/):
+The deployment target is GenLayer Studionet (**61999**). Three deployed Intelligent Contracts underpin the public web app at [skillstamp-omega.vercel.app](https://skillstamp-omega.vercel.app/):
 
 - **ChallengeBoard:** [`0xD0CD74bfD7BaEE48Bdc57304F062e8f17A1566A6`](https://explorer-studio.genlayer.com/address/0xD0CD74bfD7BaEE48Bdc57304F062e8f17A1566A6)
 - **CredentialRegistry:** [`0x2cb21FaE6d3c712f00004806e9e583a89910ce1c`](https://explorer-studio.genlayer.com/address/0x2cb21FaE6d3c712f00004806e9e583a89910ce1c)
