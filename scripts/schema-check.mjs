@@ -50,3 +50,17 @@ try{
  console.log('V21_LIVE_INPUTS_VERIFIED',JSON.stringify(snapshots));
  console.log('V21_EXPECTED_PREVIEW_ONLY',JSON.stringify({credits:5,required_credits:5,eligible:true,credential_ids:[1,3]}));
 }catch(e){console.error('V21_PREFLIGHT_FAILED',String(e.message||e));process.exitCode=1}
+
+try{
+ const address='0x235E8a7EEF84D204E58c3617c49530EF9fa9d88C';
+ const source=readFileSync('contracts/skill_passport_v21.py','utf8');
+ const deployed=await client.getContractCode(address);
+ if(typeof deployed!=='string'||normalize(deployed)!==normalize(source))throw Error('V2.1 deployed source mismatch');
+ const schema=await client.getContractSchema(address);
+ const methods=['create_program','preview_qualification','claim_qualification','get_qualification','get_program','stats'];
+ if(methods.some(m=>!Object.hasOwn(schema?.methods||{},m)))throw Error('V2.1 deployed schema mismatch');
+ const stats=await read(address,'stats');
+ if(stats.version!=='2.1'||stats.policy!=='EXACT_SOURCE_RECOGNITION_V21'||String(stats.board).toLowerCase()!==board.toLowerCase()||String(stats.registry).toLowerCase()!==registry.toLowerCase())throw Error('V2.1 binding or version mismatch');
+ console.log('V21_DEPLOYED_SOURCE_MATCH',address,hash(source));
+ console.log('V21_DEPLOYED_LATEST_FINAL',JSON.stringify(stats));
+}catch(e){console.error('V21_DEPLOYED_CHECK_FAILED',String(e.message||e));process.exitCode=1}
