@@ -1,7 +1,7 @@
 import './passport.css';
 import {createClient} from 'genlayer-stable';
 import {studionet} from 'genlayer-stable/chains';
-import {classifyTx} from '../lib/verification.js';
+import {classifyPassportTx} from '../lib/verification.js';
 
 const $=id=>document.getElementById(id);
 const addr=/^0x[0-9a-f]{40}$/i, hashRE=/^0x[0-9a-f]{64}$/i;
@@ -19,7 +19,7 @@ $('passport-app').innerHTML=`<header><a href="/">SKILLSTAMP / V1</a><span class=
 <section><div class="eyebrow">03 / PUBLIC VERIFICATION</div><h2>Qualification progress</h2><form id="inspect"><label>Program ID<input id="inspectid" type="number" min="1" step="1" required></label><label>Holder wallet<input id="holder" required placeholder="0x…"></label><button id="inspectbtn" disabled>Read finalized state</button></form><p class="summary" id="total">—</p><div class="progress-track"><div class="progress-fill" id="bar"></div></div><div class="skills" id="skills"></div><p id="qualification" class="muted">No result loaded.</p></section>
 <section><div class="eyebrow">04 / PROGRAM OWNER</div><h2>Award qualification</h2><form id="award"><label>Program ID<input id="awardid" required type="number" min="1" step="1"></label><label>Holder wallet<input id="awardholder" required placeholder="0x…"></label><button data-write disabled>Issue qualification</button></form><p><small>Every required competency must have a current valid credit. Revocation of an underlying credential invalidates a previously awarded qualification on readback.</small></p></section>
 <section class="full"><div class="eyebrow">05 / EVIDENCE</div><h2>Inspect a program or assessment receipt</h2><form id="record"><label>Record type<select id="rtype"><option value="get_program">Program</option><option value="get_receipt">Recognition receipt</option></select></label><label>ID<input id="rid" type="number" min="1" required></label><button id="recordbtn" disabled>Read finalized record</button></form><pre id="raw">No record loaded.</pre></section>
-<section class="full"><div class="eyebrow">06 / TRANSACTION</div><h2>Execution status</h2><p id="txstatus">No transaction submitted.</p><a id="txlink" hidden target="_blank" rel="noopener"></a><div class="actions"><button class="secondary" id="recheck">Recheck saved transaction</button></div><p><small>FINALIZED + SUCCESS confirms execution only; inspect the exact persisted receipt or qualification separately. Uncertain broadcasts remain locked in this browser.</small></p></section></div>
+<section class="full"><div class="eyebrow">06 / TRANSACTION</div><h2>Execution status</h2><p id="txstatus">No transaction submitted.</p><a id="txlink" hidden target="_blank" rel="noopener"></a><div class="actions"><button class="secondary" id="recheck">Recheck saved transaction</button></div><p><small>FINALIZED + SUCCESS may describe leader execution even when consensus disagrees. Confirm MAJORITY_AGREE and inspect the exact persisted record separately. Uncertain broadcasts remain locked in this browser.</small></p></section></div>
 <footer>Independent testnet prototype. Credentials and qualifications attest to scoped supplied evidence, not identity, real-world licensure or accredited education. V1 is preserved.</footer></main>`;
 function status(s){$('status').textContent=s}
 function saved(){return JSON.parse(localStorage.getItem(KEY)||'null')}
@@ -34,8 +34,9 @@ $('example').onclick=()=>{$('framework').value=JSON.stringify([{id:'EVENTS',crit
 async function check(){const p=saved();if(!p){$('txstatus').textContent='No unresolved saved transaction.';return}if(!p.hash){$('txstatus').textContent='Broadcast outcome uncertain. Do not retry until wallet and chain records are reconciled. Write lock retained.';return}
  $('txlink').hidden=false;$('txlink').href='https://explorer-studio.genlayer.com/tx/'+p.hash;$('txlink').textContent=p.hash;
  const res=await fetch('/api/tx?hash='+encodeURIComponent(p.hash),{cache:'no-store'});const j=await res.json();if(!res.ok||!j.ok)throw Error(j.error||'Transaction read failed');
- const state=classifyTx(j);$('txstatus').textContent=j.status+' / '+j.execution+(state==='success'?' — execution successful, verify persisted record separately.':state==='error'?' — execution failed.':' — awaiting definitive result.');
- if(j.status==='FINALIZED'&&['SUCCESS','ERROR'].includes(j.execution)){localStorage.removeItem(KEY);update()}
+ const state=classifyPassportTx(j);const messages={accepted:'Consensus accepted; verify persisted record separately.',rollback:'Consensus accepted a rollback; no successful write.',undetermined:'Validators disagreed; do not treat leader output as a persisted result. Verify finalized state before taking further action.',unverified:'Finalized but consensus is unverified. Check Explorer and persisted state.',pending:'Awaiting definitive result.'};
+ $('txstatus').textContent=j.status+' / '+j.execution+' / '+(j.consensus||'UNKNOWN')+' — '+messages[state];
+ if(['accepted','rollback','undetermined'].includes(state)){localStorage.removeItem(KEY);update()}
 }
 $('recheck').onclick=()=>check().catch(e=>status(e.message));
 async function write(method,args){if(busy||saved()||!config?.configured)throw Error('Writes unavailable or previous transaction unresolved');busy=true;update();try{
