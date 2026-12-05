@@ -1,4 +1,5 @@
 import './style.css';
+import {mountPassport} from './qualification.js';
 import {project} from './project.js';
 import {parseValue,classifyTx,verifyStored} from '../lib/verification.js';
 import {createClient} from 'genlayer-stable';
@@ -39,13 +40,13 @@ function render(){
  const queryOptions=project.reads.map((r,i)=>'<option value="'+i+'">'+esc(r[0])+'</option>').join('');
  $('app').innerHTML=
  '<div class="academy-app"><header class="academy-header"><a class="academy-brand" href="#overview"><span class="brand-monogram">S<span>✳</span></span><span>SKILLSTAMP<small>PROOF OF PRACTICE</small></span></a>'+
- '<nav class="nav" aria-label="Primary navigation"><button class="active" type="button" data-page="overview">Discover</button><button type="button" data-page="workflow">Assessment studio</button><button type="button" data-page="explorer">Verify a credential</button><button type="button" data-page="transactions">Transactions</button><a href="/passport.html" style="font-weight:700;color:inherit;text-decoration:none">Skill Passport V2 ↗</a></nav>'+
+ '<nav class="nav" aria-label="Primary navigation"><button class="active" type="button" data-page="overview">Discover</button><button type="button" data-page="workflow">Assessment studio</button><button type="button" data-page="explorer">Verify a credential</button><button type="button" data-page="transactions">Transactions</button><button type="button" data-page="passport">Skill Passport</button></nav>'+
  '<div class="header-actions"><span id="breadcrumb" class="sr-only" aria-live="polite">Discover</span><span class="network" id="network">Connecting to Studionet…</span><button class="wallet" id="wallet">Connect wallet ↗</button></div></header>'+
  '<main class="main-shell"><div class="content"><section class="page" id="overview">'+
  '<div class="hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> SKILLS DESERVE BETTER PROOF <span class="eyebrow-line"></span> GENLAYER / 61999</div>'+
  '<h1>Make your<br><em>work</em> your<br>credential<span class="fullstop">.</span></h1>'+
  '<p class="lede">A challenge. Your evidence. An independent AI decision. A credential tied to the exact work — not just a badge on a profile.</p>'+
- '<div class="buttons"><button class="primary" data-page="workflow">Enter the assessment studio <span aria-hidden="true">↗</span></button><button class="outline" data-page="explorer">Verify on-chain ↗</button></div>'+
+ '<div class="buttons"><button class="primary" data-page="workflow">Enter the assessment studio <span aria-hidden="true">↗</span></button><button class="outline" data-page="passport">Explore Skill Passport ↗</button></div>'+
  '<div class="hero-micro"><span class="micro-dot"></span><span id="deployState">CHECKING</span><span> · </span><span>GenLayer Studionet / Test network</span></div></div>'+
  '<div class="certificate-stage"><div class="halo halo-a"></div><div class="halo halo-b"></div><div class="specimen-card" id="specimenCard">'+
  '<div class="specimen-head"><span class="tiny-star">✳</span><span>SKILLSTAMP / STUDIO</span><span id="specimenNo">NO. —</span></div>'+
@@ -53,7 +54,7 @@ function render(){
  '<p id="specimenSubtitle">Scoped assessment · Versioned rubric · Linked to a wallet</p></div>'+
  '<div class="specimen-bottom"><span><span id="specimenStatus">UNISSUED EXAMPLE</span><br><b id="specimenHolder">Not a live credential</b></span><span class="barcode">▌▌▏▌▏▌▌▏▌▏</span></div></div>'+
  '<span class="decor-note">TRUST IS EARNED, NOT CLAIMED ↗</span></div></div>'+
- '<div class="metric-bar"><div><small>01 / NETWORK</small><b>Studionet <span>61999</span></b></div><div><small>02 / ON-CHAIN CORE</small><b>02 contracts</b></div><div><small>03 / EVIDENCE</small><b>SHA-256 linked</b></div><div><small>04 / REVIEW</small><b>Independent AI</b></div></div>'+
+ '<div class="metric-bar"><div><small>01 / NETWORK</small><b>Studionet <span>61999</span></b></div><div><small>02 / ON-CHAIN CORE</small><b>03 contracts</b></div><div><small>03 / EVIDENCE</small><b>SHA-256 linked</b></div><div><small>04 / REVIEW</small><b>Independent AI</b></div></div>'+
  '<section class="section-wrap"><div class="section-intro"><div class="eyebrow">LEARNING, VERIFIED</div><h2>From a skill to<br><em>something provable.</em></h2><p>No mysterious reputation score. Every pass is scoped to a specific challenge, evidence and rubric version.</p></div>'+
  '<div class="path-grid">'+cards+'</div></section>'+
  '<div class="boundary-strip"><span>IMPORTANT / SCOPE</span><p>'+esc(project.scope)+'</p></div>'+
@@ -78,11 +79,13 @@ function render(){
  '<section class="panel transaction-panel"><span class="eyebrow">VERIFY AN EXISTING HASH</span><h2>Look up a transaction</h2><p>Paste a GenLayer Studionet transaction hash to fetch its finalized/execution status. No wallet connection required.</p>'+
  '<form id="trackTxForm" class="tx-import"><label for="trackTxHash">Transaction hash</label><div class="tx-import-row"><input id="trackTxHash" name="hash" type="text" autocomplete="off" spellcheck="false" placeholder="0x… 64 hexadecimal digits" required><button class="primary" type="submit">Track hash ↗</button></div></form>'+
  '<div id="trackTxMessage" class="history-message" role="status"></div></section></section>'+
+ '<section class="page passport-workspace" id="passport" hidden></section>'+
  '</div></main>'+
  '<aside class="activity" id="txPanel" aria-live="polite" role="status" hidden><div class="activity-head"><span class="eyebrow">LIVE TRANSACTION</span><button type="button" id="closeTx" class="tx-close" aria-label="Close transaction status">×</button></div>'+
  '<div class="txStateRow"><span class="txSpinner" id="txSpinner" aria-label="Processing" hidden></span><h2 class="txState" id="txTitle">Waiting for wallet</h2></div><p class="txInfo" id="txInfo">Your signed transaction will be tracked here.</p>'+
  '<div class="txHash" id="txHash" hidden></div><div class="activity-bottom"><a id="txLink" target="_blank" rel="noopener" hidden>View on Explorer ↗</a>'+
  '<button id="retry" type="button" hidden>Recheck transaction</button><button id="openTransactions" type="button" class="activity-history">Transaction history ↗</button></div><div class="walletIdentity" id="walletIdentity" hidden></div></aside></div>';
+ mountPassport($('passport'));
  bind();
 }
 const ACTION_NAMES={create_challenge:'Create challenge',submit_evidence:'Submit evidence',assess_attempt:'AI assessment',issue_credential:'Issue credential',revoke_credential:'Revoke credential',close_challenge:'Close challenge'};
@@ -179,11 +182,11 @@ async function loadIssuer(){
  updateStudioAccount();
 }
 function showPage(page){
- const id=['overview','workflow','explorer','transactions'].includes(page)?page:'overview';
- for(const p of ['overview','workflow','explorer','transactions'])$(p).hidden=p!==id;
+ const id=['overview','workflow','explorer','transactions','passport'].includes(page)?page:'overview';
+ for(const p of ['overview','workflow','explorer','transactions','passport'])$(p).hidden=p!==id;
  for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===id);
  const breadcrumb=$('breadcrumb');
- if(breadcrumb)breadcrumb.textContent=id[0].toUpperCase()+id.slice(1);
+ if(breadcrumb)breadcrumb.textContent=id==='passport'?'Skill Passport':id[0].toUpperCase()+id.slice(1);
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
  if(id==='transactions')renderHistory();
 }
@@ -504,6 +507,7 @@ async function follow(rec){
  }finally{checking=false;setBusy(false)}
 }
 async function init(){
+ if(location.pathname==='/passport.html')history.replaceState(null,'','/#passport');
  render();
  try{
   const response=await fetch('/api/state?op=config',{cache:'no-store'});
