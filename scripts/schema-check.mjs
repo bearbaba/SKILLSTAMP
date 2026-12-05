@@ -14,3 +14,39 @@ for(const [name,path,methods] of contracts){
   console.log('UNSIGNED_SCHEMA_PASS',name,JSON.stringify({constructor:schema.ctor,methods:Object.keys(schema.methods)}));
  }catch(e){console.error('UNSIGNED_SCHEMA_FAIL',name,String(e.message||e));process.exitCode=1}
 }
+
+import {TransactionHashVariant} from 'genlayer-stable/types';
+import {createHash} from 'node:crypto';
+const board='0xD0CD74bfD7BaEE48Bdc57304F062e8f17A1566A6';
+const registry='0x2cb21FaE6d3c712f00004806e9e583a89910ce1c';
+const holder='0xd6b8a3a5eb329410d9504784812b8569afa8c2af';
+const hash=s=>createHash('sha256').update(s,'utf8').digest('hex');
+const normalize=s=>s.replace(/\r\n/g,'\n').split('\n').map(x=>x.replace(/\s+$/,'')).join('\n').trimEnd();
+const read=async(address,functionName,args=[])=>{
+ const raw=await client.readContract({address,functionName,args,transactionHashVariant:TransactionHashVariant.LATEST_FINAL});
+ return typeof raw==='string'?JSON.parse(raw):raw;
+};
+try{
+ const source=readFileSync('contracts/skill_passport_v21.py','utf8');
+ const schema=await client.getContractSchemaForCode(source);
+ const methods=['create_program','preview_qualification','claim_qualification','get_qualification','get_program','stats'];
+ if(methods.some(m=>!Object.hasOwn(schema?.methods||{},m)))throw Error('V2.1 schema mismatch');
+ console.log('V21_UNSIGNED_SCHEMA_PASS',hash(source),JSON.stringify(schema));
+ for(const [address,path] of [[board,'contracts/challenge_board.py'],[registry,'contracts/credential_registry.py']]){
+  const deployed=await client.getContractCode(address);
+  if(typeof deployed!=='string'||normalize(deployed)!==normalize(readFileSync(path,'utf8')))throw Error('V1 source mismatch: '+path);
+ }
+ const stats=await read(registry,'stats');
+ if(String(stats.board).toLowerCase()!==board.toLowerCase())throw Error('V1 registry binding mismatch');
+ const snapshots=[];
+ for(const id of [1,2,3]){
+  const c=await read(registry,'get_credential',[id]);
+  const a=await read(board,'get_attempt',[c.attempt_id]);
+  const ch=await read(board,'get_challenge',[c.challenge_id]);
+  if(c.id!==id||c.holder!==holder||c.status!=='VALID'||c.verdict!=='PASS'||a.applicant!==holder||a.id!==c.attempt_id||a.challenge_id!==c.challenge_id||a.status!=='ASSESSED'||a.verdict!=='PASS'||ch.id!==c.challenge_id||ch.issuer!==c.issuer||c.issuer===holder||c.challenge_version!==a.challenge_version||a.challenge_version!==ch.version||c.rubric_sha256!==a.rubric_sha256||a.rubric_sha256!==ch.rubric_sha256||ch.rubric_sha256!==hash(ch.rubric)||c.evidence_sha256!==a.evidence_sha256||a.evidence_sha256!==hash(a.evidence)||ch.fixture_sha256!==hash(ch.reference_fixture))throw Error('Live credential invariant mismatch #'+id);
+  snapshots.push({credential_id:id,challenge_id:c.challenge_id,issuer:c.issuer,holder:c.holder,title:ch.title,rubric_sha256:c.rubric_sha256,evidence_sha256:c.evidence_sha256,fixture_sha256:ch.fixture_sha256});
+ }
+ if(snapshots[0].challenge_id!==1||snapshots[2].challenge_id!==3||snapshots[0].evidence_sha256!==snapshots[1].evidence_sha256||snapshots[0].evidence_sha256===snapshots[2].evidence_sha256||snapshots[0].rubric_sha256===snapshots[2].rubric_sha256)throw Error('Demo policy assumptions not satisfied');
+ console.log('V21_LIVE_INPUTS_VERIFIED',JSON.stringify(snapshots));
+ console.log('V21_EXPECTED_PREVIEW_ONLY',JSON.stringify({credits:5,required_credits:5,eligible:true,credential_ids:[1,3]}));
+}catch(e){console.error('V21_PREFLIGHT_FAILED',String(e.message||e));process.exitCode=1}
