@@ -69,7 +69,7 @@ class PassportTests(unittest.TestCase):
         with patch.dict(sys.modules, {"genlayer": shim}):
             spec.loader.exec_module(self.mod)
         self.p = self.mod.SkillPassport()
-        for name in ("programs","receipts","slots","used_evidence","used_credential","awards"):
+        for name in ("programs","receipts","slots","used_evidence","used_credential","assessed_inputs","awards"):
             setattr(self.p, name, {})
         self.creds, self.attempts, self.challenges = {}, {}, {}
         self.gl.sources[self.mod.REGISTRY.lower()] = types.SimpleNamespace(
@@ -124,7 +124,10 @@ class PassportTests(unittest.TestCase):
         rid = self.assess("API",2,"PARTIAL")
         self.assertEqual(json.loads(self.p.get_receipt(rid))["credits"],0)
         self.assertFalse(self.progress()["eligible"])
-        self.assess("API",2)
+        with self.assertRaisesRegex(UserError,"already assessed"):
+            self.assess("API",2)
+        self.make_source(4, ISSUER_B, "New distinct evidence showing the authentication flow and explicit API error handling.")
+        self.assess("API",4)
         self.assertEqual(self.progress()["credits"],2)
     def test_unproven_no_credit(self):
         self.assess("API",2,"UNPROVEN")
