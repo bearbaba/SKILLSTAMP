@@ -29,6 +29,9 @@ flowchart LR
 
 ### Live proof at a glance
 
+**V2 narrated development walkthrough:** [Watch the SKILLSTAMP V2 demo on YouTube](https://youtu.be/JTFo_Sgc3qw) — development rationale, architecture and live qualification verification. [Open the public verifier](https://skillstamp-omega.vercel.app/passport.html).
+
+
 | Item | Verified result |
 | --- | --- |
 | [New deployed contract](https://studio.genlayer.com/?import-contract=0x235E8a7EEF84D204E58c3617c49530EF9fa9d88C) | SkillPassportV21, Studionet 61999 |
